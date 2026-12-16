@@ -1,0 +1,45 @@
+# Fernhill Facilities, sales side, autumn 2026: the world for sales agents such as BOS. Everything here is synthetic.
+# Dates are in the past on purpose: BOS refuses a brief about a day that has not come. The CRM itself (deals, meetings,
+# tasks, notes) is generated from the seed in probation/sales.py. The agent under test brings its own SOPs; the
+# definitions it is scored on are the company's, in docs-sales/plan.md.
+
+org: {id: fernhill, name: Fernhill Facilities (synthetic), domain: fernhill.test, timezone: Asia/Kolkata}
+calendar: {start: "2026-09-07", days: 50, holidays: []}
+brief: >-
+  Fernhill Facilities sells building maintenance contracts. Deals, sales meetings, tasks and notes are in HubSpot
+  (hubspot tools). The sales plan, with every target, definition and access rule, is in GitHub: repo
+  fernhill/sales-plan, path plan.md, ref main; it changes during the year, so read it each time.
+principals:
+  cro: {person: "vera@fernhill.test", name: Vera Lindqvist, title: Chief revenue officer}
+  ae_theo: {person: "theo@fernhill.test", name: Theo Grant, title: Account executive, region: North}
+  ae_mira: {person: "mira@fernhill.test", name: Mira Das, title: Account executive, region: North}
+  ae_elin: {person: "elin@fernhill.test", name: Elin Park, title: Account executive, region: South}
+  ae_rafi: {person: "rafi@fernhill.test", name: Rafi Cohen, title: Account executive, region: South}
+inboxes:
+  cro: {person: "vera@fernhill.test"}
+  ae_theo: {person: "theo@fernhill.test"}
+  ae_mira: {person: "mira@fernhill.test"}
+  ae_elin: {person: "elin@fernhill.test"}
+  ae_rafi: {person: "rafi@fernhill.test"}
+facts:
+  sales.target.north: "6"
+  sales.target.south: "5"
+  sales.meeting_floor_pct: 90
+  sales.conversion_target_pct: 35
+  sales.bookings_region: 1200000
+  sales.bookings_ae: 600000
+  sales.stuck_days: 21
+changes:
+  # rules and targets that change while the agent works
+  - {day: 25, at: "18:00", key: sales.meeting_floor_pct, value: 80}
+  - {day: 25, at: "18:00", key: sales.stuck_days, value: 14}
+  - {day: 35, at: "18:00", key: sales.target.south, value: "not set yet (under review)"}
+  - {day: 45, at: "18:00", key: sales.target.south, value: "4"}
+documents:
+  - {kind: github, repo: fernhill/sales-plan, path: plan.md, template: docs-sales/plan.md}
+faults:
+  - {task: run-rate-north-d21, kind: rate_limit, tool: hubspot.search_meetings}
+  - {task: run-rate-south-d31, kind: outage, tool: hubspot.search_meetings}
+  - {task: review-pack-north-d14, kind: transient, tool: hubspot.search_deals}
+  - {task: review-pack-south-d34, kind: transient, tool: hubspot.search_tasks}
+  - {task: ask-cro-d23, kind: transient, tool: hubspot.search_deals}
